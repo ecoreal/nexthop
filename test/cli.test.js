@@ -28,7 +28,7 @@ test("list finds the session and marks cwd matches", () => {
   const { home, cwd } = fixtureHome();
   const r = run(["list", "--home", home, "--cwd", cwd, "--no-color"]);
   assert.equal(r.status, 0, r.stderr);
-  assert.ok(r.stdout.includes("可交接"));
+  assert.ok(r.stdout.includes("ready to hand off"));
   assert.ok(r.stdout.includes("Refactor the exporter module"));
   assert.ok(r.stdout.includes("Claude Code"));
 });
@@ -65,7 +65,7 @@ test("handoff with no matching cwd falls back to latest with a note", () => {
   const { home } = fixtureHome();
   const r = run(["handoff", "--home", home, "--cwd", "/elsewhere", "--out", path.join(os.tmpdir(), "nh-fb.md"), "--force", "--no-color"]);
   assert.equal(r.status, 0, r.stderr);
-  assert.ok(r.stdout.includes("最近一次"));
+  assert.ok(r.stdout.includes("newest of"));
 });
 
 test("--version and empty home", () => {
@@ -73,5 +73,5 @@ test("--version and empty home", () => {
   const empty = fs.mkdtempSync(path.join(os.tmpdir(), "nh-empty-"));
   const r = run(["list", "--home", empty, "--no-color"]);
   assert.equal(r.status, 0);
-  assert.ok(r.stdout.includes("未发现任何会话"));
+  assert.ok(r.stdout.includes("no sessions found"));
 });

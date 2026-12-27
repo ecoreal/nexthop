@@ -21,26 +21,26 @@ const green = (s) => `\x1b[32m${s}\x1b[0m`;
 function usage(code = 0) {
   console.log(`⏭  nexthop v${pkg.version} — pass the baton between AI coding CLIs
 
-用法:
-  nexthop                       列出所有可交接的会话（默认命令 = list）
-  nexthop list [选项]           同上
-  nexthop handoff [选项]        从会话生成 HANDOFF.md（默认当前目录最新会话）
-  nexthop show <session>        在终端打印某次会话的提取结果
+Usage:
+  nexthop                       list every session that can be handed off (default command)
+  nexthop list [options]        same as above
+  nexthop handoff [options]     write a HANDOFF.md from a session (default: newest session for this directory)
+  nexthop show <session>        print the extraction for one session
 
-handoff 选项:
-  --from <cli>      只在某个 CLI 里挑会话（claude-code | codex）
-  --cwd <dir>       匹配该目录下发生的会话（默认：当前目录）
-  --session <id>    按 session id / 文件名片段指定会话
-  --out <file>      输出文件（默认 ./HANDOFF.md）
-  --force           目标文件已存在时覆盖
-  --json            list/show 输出 JSON
+handoff options:
+  --from <cli>      pick only from one CLI (claude-code | codex)
+  --cwd <dir>       match sessions that ran in this directory (default: current directory)
+  --session <id>    pick by session id or file-name fragment
+  --out <file>      output file (default ./HANDOFF.md)
+  --force           overwrite the output file if it exists
+  --json            JSON output for list/show
 
-通用选项:
-  --no-color        纯文本
-  -h, --help        帮助
-  -v, --version     版本
+General options:
+  --no-color        plain text
+  -h, --help        show this help
+  -v, --version     print the version
 
-源会话只读。nexthop 唯一会写的文件是你指定的 HANDOFF.md。`);
+Source sessions are read-only. The only file nexthop writes is the HANDOFF.md you name.`);
   process.exit(code);
 }
 
@@ -63,7 +63,7 @@ function parseArgv(argv) {
     else if (a === "--out") flags.out = argv[++i];
     else if (a === "--limit") flags.limit = Number(argv[++i]);
     else if (a.startsWith("--")) {
-      console.error(`nexthop: 未知选项 ${a}`);
+      console.error(`nexthop: unknown option ${a}`);
       usage(1);
     } else flags._.push(a);
   }
@@ -81,12 +81,12 @@ function cmdList(flags) {
     return;
   }
   if (!sessions.length) {
-    console.log("⏭ 未发现任何会话 —— 先用 claude / codex 干点活，再回来交接。");
+    console.log("⏭ no sessions found — do some work with claude or codex first, then come back to hand it off.");
     return;
   }
   const cwd = path.resolve(flags.cwd || process.cwd());
-  console.log(bold(`⏭ nexthop · ${sessions.length} 个会话可交接`));
-  console.log(dim(`   ${Object.values(ADAPTERS).map((a) => a.label).join(" · ")} · 最近优先`));
+  console.log(bold(`⏭ nexthop · ${sessions.length} sessions ready to hand off`));
+  console.log(dim(`   ${Object.values(ADAPTERS).map((a) => a.label).join(" · ")} · newest first`));
   console.log("");
   for (const s of sessions.slice(0, flags.limit || 50)) {
     const here = path.resolve(s.cwd || "") === cwd ? green("●") : dim("·");
@@ -96,7 +96,7 @@ function cmdList(flags) {
     console.log(dim(`  ${" ".repeat(22)}cwd: ${s.cwd || "?"} · id: ${s.sessionId.slice(0, 12)}`));
   }
   console.log("");
-  console.log(dim("  交接: nexthop handoff [--from claude-code|codex] [--cwd <dir>]"));
+  console.log(dim("  hand off: nexthop handoff [--from claude-code|codex] [--cwd <dir>]"));
 }
 
 function clip(s, n) {
@@ -111,7 +111,7 @@ function pad(s, n) {
 function cmdHandoff(flags) {
   const sessions = listSessions({ home: flags.home, limit: 300 });
   if (!sessions.length) {
-    console.error("⏭ 没有可交接的会话。");
+    console.error("⏭ no sessions to hand off.");
     process.exitCode = 1;
     return;
   }
@@ -122,38 +122,38 @@ function cmdHandoff(flags) {
     session: flags.session,
   });
   if (!picked) {
-    console.error("⏭ 没有匹配的会话（试试 --from 或 --session）。");
+    console.error("⏭ no matching session (try --from or --session).");
     process.exitCode = 1;
     return;
   }
   const color = flags.color !== false && process.stdout.isTTY;
   const b = (s) => (color ? bold(s) : s);
   console.log(
-    `⏭ 已选中 ${b(picked.label)} 会话 ${dim(picked.sessionId.slice(0, 12))}` +
-      (cwdMatch ? green(" · cwd 匹配") : dim(` · 最近一次（${matches} 个候选，可用 --cwd/--session 收窄）`)),
+    `⏭ picked ${b(picked.label)} session ${dim(picked.sessionId.slice(0, 12))}` +
+      (cwdMatch ? green(" · cwd matches") : dim(` · newest of ${matches} candidates (narrow with --cwd/--session)`)),
   );
   console.log(dim(`   ${clip(picked.title || picked.firstUser, 70)}`));
 
   const outPath = path.resolve(flags.out || "HANDOFF.md");
   if (fs.existsSync(outPath) && !flags.force) {
-    console.error(`✗ ${outPath} 已存在 —— 加 --force 覆盖，或 --out 换个文件名。`);
+    console.error(`✗ ${outPath} already exists — add --force to overwrite, or --out to pick another file.`);
     process.exitCode = 1;
     return;
   }
   fs.writeFileSync(outPath, buildHandoffMd(picked, { cwd }) + "\n");
   console.log(`✓ HANDOFF.md → ${outPath}`);
   console.log("");
-  console.log(b("  下一棒怎么接："));
+  console.log(b("  How the next agent picks it up:"));
   for (const h of resumeHints(picked)) console.log(`    ${h}`);
   console.log("");
-  console.log(dim("  提示：HANDOFF.md 是启发式摘要 —— 接手前先核对其中列出的文件。"));
+  console.log(dim("  Note: HANDOFF.md is a heuristic summary — check the files it lists before relying on it."));
 }
 
 function cmdShow(target, flags) {
   const sessions = listSessions({ home: flags.home, limit: 300 });
   const { picked } = pickSession(sessions, { session: target });
   if (!picked) {
-    console.error(`⏭ 没有匹配「${target}」的会话。`);
+    console.error(`⏭ no session matches "${target}".`);
     process.exitCode = 1;
     return;
   }

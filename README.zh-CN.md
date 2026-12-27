@@ -15,11 +15,12 @@
 ```console
 $ nexthop
 
-  ⏭ nexthop · 6 个会话可交接
-     Claude Code · Codex CLI · 最近优先
+⏭ nexthop · 3 sessions ready to hand off
+   Claude Code · Codex CLI · newest first
 
-  ● 2026-11-09 10:03  Claude Code   2 turns  Fix the login race in src/auth.ts
-  · 2026-11-09 09:05  Codex CLI     2 turns  migrate the store to zustand
+● 2026-12-21 10:00  Claude Code   1 turns  Fix the login race in src/auth.ts: two tabs can both re…
+● 2026-12-21 08:33  Codex CLI     1 turns  migrate the store to zustand
+· 2026-12-20 16:12  Claude Code   1 turns  Add retry with backoff to the S3 uploader
 ```
 
 "干到一半换 CLI"的所有解法最后都殊途同归：一份手写的 `HANDOFF.md`。

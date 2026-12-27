@@ -12,14 +12,28 @@
 
 [中文说明](README.zh-CN.md)
 
+<img src="docs/demo.gif" alt="Terminal recording: nexthop lists three Claude Code and Codex sessions, writes a HANDOFF.md for the one that ran in this directory, and prints how the next agent resumes it" width="100%">
+
 ```console
 $ nexthop
 
-  ⏭ nexthop · 6 个会话可交接
-     Claude Code · Codex CLI · 最近优先
+⏭ nexthop · 3 sessions ready to hand off
+   Claude Code · Codex CLI · newest first
 
-  ● 2026-11-09 10:03  Claude Code   2 turns  Fix the login race in src/auth.ts
-  · 2026-11-09 09:05  Codex CLI     2 turns  migrate the store to zustand
+● 2026-12-21 10:00  Claude Code   1 turns  Fix the login race in src/auth.ts: two tabs can both re…
+                     cwd: /tmp/nx-demo/proj · id: auth-race
+● 2026-12-21 08:33  Codex CLI     1 turns  migrate the store to zustand
+                     cwd: /tmp/nx-demo/proj · id: cpx-zustand
+· 2026-12-20 16:12  Claude Code   1 turns  Add retry with backoff to the S3 uploader
+                     cwd: /tmp/nx-demo/other · id: s3-retry
+
+$ nexthop handoff
+⏭ picked Claude Code session auth-race · cwd matches
+✓ HANDOFF.md → /tmp/nx-demo/proj/HANDOFF.md
+
+  How the next agent picks it up:
+    claude --resume auth-race   # continue the original session
+    claude                      # or start fresh in the cwd and read HANDOFF.md
 ```
 
 Every solution to "I switched CLIs mid-task" ends the same way: a hand-written

@@ -1,6 +1,6 @@
 {
   "name": "nexthop",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Pass the baton between AI coding CLIs — turn any Claude Code / Codex session into a HANDOFF.md the next agent picks up. One command, zero dependencies, read-only on the source session.",
   "license": "MIT",
   "author": "ecoreal",
