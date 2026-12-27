@@ -49,9 +49,10 @@ touched, commands worth knowing, resume commands.
 ## Install
 
 ```bash
-npm install -g nexthop
+npm install -g github:ecoreal/nexthop   # straight from Git — works today
 # or run once, install nothing:
-npx nexthop
+npx github:ecoreal/nexthop
+# after the first npm release: npm install -g nexthop
 ```
 
 ## Usage

@@ -35,9 +35,9 @@ nexthop **替你写好这份文件** —— 从上一个 agent 留在磁盘上�
 ## 安装
 
 ```bash
-npm install -g nexthop
+npm install -g github:ecoreal/nexthop
 # 或者不装，直接跑一次：
-npx nexthop
+npx github:ecoreal/nexthop
 ```
 
 ## 用法
